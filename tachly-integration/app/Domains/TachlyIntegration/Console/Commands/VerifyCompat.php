@@ -9,6 +9,8 @@ use App\Domains\Accounting\Models\JournalEntry;
 use App\Domains\Accounting\Services\LedgerService;
 use App\Domains\Accounting\Services\ChartTemplateService;
 use App\Domains\Api\Enums\TokenType;
+use App\Domains\Api\Enums\WebhookEvent;
+use App\Domains\Api\Models\Webhook;
 use App\Domains\Banking\Models\BankAccount;
 use App\Domains\Invoicing\Actions\GenerateQrInvoicePdfAction;
 use App\Domains\Invoicing\Enums\InvoiceLineType;
@@ -24,6 +26,7 @@ use App\Domains\Users\DTOs\CreateUserData;
 use App\Domains\Users\Models\User;
 use App\Domains\Users\Services\UserService;
 use App\Http\Middleware\Api\TokenPermissionMap;
+use App\Support\Rules\ValidWebhookUrl;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -73,6 +76,11 @@ class VerifyCompat extends Command
         $this->checkEnumCase(InvoiceType::class, 'CreditNote');
         $this->checkEnumCase(InvoiceLineType::class, 'Discount');
 
+        // WebhookController / TachlyWebhookService (tachly#723): Tachly's payment webhook.
+        $this->checkClassAndMethods(Webhook::class, ['generateSecret']);
+        $this->checkClassAndMethods(ValidWebhookUrl::class, ['transportOptions']);
+        $this->checkEnumCase(WebhookEvent::class, 'InvoicePaymentRecorded');
+
         $this->checkEnumCase(TokenType::class, 'Organization');
         $this->checkEnumCases(AccountType::class, ['Asset', 'Liability', 'Equity', 'Revenue', 'Expense']);
 
@@ -84,6 +92,7 @@ class VerifyCompat extends Command
         $this->checkRegisteredProviders();
         $this->checkColumns('organizations', ['id', 'tachly_club_id', 'name', 'locale']);
         $this->checkColumns('accounts', ['organization_id', 'code', 'name', 'type', 'is_active']);
+        $this->checkColumns('webhooks', ['organization_id', 'url', 'secret', 'events', 'is_active']);
         $this->checkColumns('bank_accounts', ['organization_id', 'account_id', 'iban', 'qr_iban', 'uuid']);
 
         if ($this->failures !== []) {
