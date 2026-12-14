@@ -17,6 +17,7 @@ use App\Domains\Invoicing\Enums\InvoiceLineType;
 use App\Domains\Invoicing\Enums\InvoiceType;
 use App\Domains\Invoicing\Models\Invoice;
 use App\Domains\Invoicing\Services\InvoiceNumberGenerator;
+use App\Domains\Invoicing\Services\SwissQrInvoiceService;
 use App\Domains\Invoicing\Services\InvoicePdfRenderer;
 use App\Domains\Organizations\DTOs\CreateOrganizationData;
 use App\Domains\Organizations\Models\Organization;
@@ -70,6 +71,8 @@ class VerifyCompat extends Command
         $this->checkClassAndMethods(GenerateQrInvoicePdfAction::class, ['execute']);
         $this->checkClassAndMethods(Invoice::class, ['recalculate', 'lines']);
         $this->checkClassAndMethods(InvoiceNumberGenerator::class, ['next']);
+        // tachly#727: apply-discounts stores Tachly's QR reference; finalize must keep it.
+        $this->checkClassAndMethods(SwissQrInvoiceService::class, ['ensureQrReference']);
         // LedgerImportController
         $this->checkClassAndMethods(LedgerService::class, ['postEntry']);
         $this->checkClassAndMethods(JournalEntry::class, []);
