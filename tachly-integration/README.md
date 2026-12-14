@@ -54,6 +54,14 @@ plausible.
   Gäld's own `DeleteOrganizationAction` uses elsewhere — a soft-deleted org is
   still found by this same package's `provision()` lookup and would be silently
   reused instead of provisioning fresh).
+- `Http/Controllers/WebhookController.php` + `Services/TachlyWebhookService.php`
+  (tachly#723) — `POST /internal/tachly/organizations/{id}/webhook` `{url, events}`
+  creates (or re-activates) the org's upstream webhook to Tachly and returns
+  `{webhook_id, secret, was_already_registered}`. Idempotent per (org, url); the
+  secret comes back on every call, never rotated. Here rather than through
+  upstream's `/api/v1/webhooks`, which needs `organization.edit` on the org token:
+  the token's scope stays as it is. Upstream only delivers while the org has the
+  `api_access` feature flag on (it does, the invoice sync needs it too).
 - `Http/Middleware/VerifyInternalSharedSecret.php` — gates the whole
   `/internal/tachly/*` group with a shared secret (`TACHLY_INTERNAL_SHARED_SECRET`
   env var), never the public `/api/v1` auth path.
