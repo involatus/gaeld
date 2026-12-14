@@ -65,13 +65,13 @@ FROM php:8.4-fpm-alpine AS runtime
 RUN apk add --no-cache \
       nginx supervisor bash curl tzdata \
       icu-libs libzip libpng libjpeg-turbo freetype libgomp \
-      postgresql16-client \
+      postgresql18-client \
       tesseract-ocr tesseract-ocr-data-deu tesseract-ocr-data-fra tesseract-ocr-data-eng
 
 # --- PHP extensions --------------------------------------------------------
 RUN apk add --no-cache --virtual .build-deps \
       $PHPIZE_DEPS icu-dev libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev \
-      postgresql-dev oniguruma-dev linux-headers \
+      postgresql18-dev oniguruma-dev linux-headers \
  && docker-php-ext-configure gd --with-freetype --with-jpeg \
  && docker-php-ext-install -j"$(nproc)" \
       pdo pdo_pgsql pgsql mbstring exif pcntl bcmath gd zip intl opcache sockets \
