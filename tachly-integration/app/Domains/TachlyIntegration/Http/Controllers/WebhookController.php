@@ -26,8 +26,10 @@ class WebhookController extends Controller
      */
     public function ensure(Request $request, string $tachlyClubId): JsonResponse
     {
+        // max:255 is the webhooks.url column (varchar(255)). Upstream's StoreWebhookRequest
+        // allows 2048, so a longer URL there fails at the INSERT with a 500 instead of a 422.
         $validator = Validator::make($request->all(), [
-            'url' => ['required', 'string', 'url', 'max:2048', new ValidWebhookUrl],
+            'url' => ['required', 'string', 'url', 'max:255', new ValidWebhookUrl],
             'events' => ['required', 'array', 'min:1'],
             'events.*' => ['required', 'string'],
         ]);
