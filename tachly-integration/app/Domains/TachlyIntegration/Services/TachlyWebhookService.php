@@ -46,19 +46,22 @@ class TachlyWebhookService
             ->where('url', $url)
             ->first();
 
+        // Without model events: Webhook is Auditable (spatie activitylog, logAll()), which would
+        // copy the signing secret into the org's activity log. organization_id is set by hand,
+        // so BelongsToOrganization's creating hook isn't needed; HasUuids sets the id on insert.
         if ($webhook !== null) {
-            $webhook->update(['events' => array_values($events), 'is_active' => true]);
+            Webhook::withoutEvents(fn () => $webhook->update(['events' => array_values($events), 'is_active' => true]));
 
             return ['webhook_id' => $webhook->id, 'secret' => $webhook->secret, 'was_already_registered' => true];
         }
 
-        $webhook = Webhook::create([
+        $webhook = Webhook::withoutEvents(fn () => Webhook::create([
             'organization_id' => $organization->id,
             'url' => $url,
             'secret' => Webhook::generateSecret(),
             'events' => array_values($events),
             'is_active' => true,
-        ]);
+        ]));
 
         return ['webhook_id' => $webhook->id, 'secret' => $webhook->secret, 'was_already_registered' => false];
     }
